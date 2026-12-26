@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "interactive-study"
@@ -34,6 +35,17 @@ class BuilderTests(unittest.TestCase):
             self.assertEqual(data, (SKILL / name).read_bytes())
             for page in (render(), render(self.lesson)):
                 self.assertIn(data.decode().strip(), html.unescape(page))
+
+    def test_skill_download_matches_source(self):
+        with zipfile.ZipFile(ROOT / "downloads" / "interactive-study.zip") as archive:
+            expected = {"interactive-study/" + name for name in (
+                "SKILL.md", "agents/openai.yaml", "references/activities.md",
+                "references/coaching.md", "assets/activity.html", "assets/ap-macro-unit-3.js",
+                "scripts/build_activity.py", "LICENSE", "NOTICE",
+            )}
+            self.assertCountEqual(archive.namelist(), expected)
+            for name in expected:
+                self.assertEqual(archive.read(name), (SKILL.parent / name).read_bytes())
 
     def test_lesson_text_stays_text(self):
         self.lesson["title"] = "2 < 5 and </script> in a coding lesson"

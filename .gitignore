@@ -5,6 +5,7 @@
 /*.json
 /*.html
 *.zip
+!/downloads/interactive-study.zip
 .env
 .env.*
 *.log

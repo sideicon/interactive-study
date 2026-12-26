@@ -2,7 +2,7 @@
 
 **Find the step that trips you up, practice it, then try it again without the hint.** Interactive Study is a Codex skill for learning in conversation or with a hands-on activity. Start with a topic, your notes, or a problem you already tried.
 
-[Download the AP Macro demo](https://github.com/sideicon/interactive-study/raw/refs/heads/main/examples/AP-Macro-Unit-3.html) · [Install the skill](#install-the-skill) · [Make a lesson](#make-a-lesson) · [Fork and share](#fork-and-share)
+[Download the AP Macro demo](https://github.com/sideicon/interactive-study/raw/refs/heads/main/examples/AP-Macro-Unit-3.html) · [Download the skill](https://github.com/sideicon/interactive-study/raw/refs/heads/main/downloads/interactive-study.zip) · [Install](#install-the-skill) · [Make a lesson](#make-a-lesson) · [Fork and share](#fork-and-share)
 
 [![The AP Macro activity showing the unit map, an aggregate demand graph, and six possible curve shifts](docs/ap-macro.png)](examples/AP-Macro-Unit-3.html)
 
@@ -24,7 +24,7 @@ In Codex, ask the built-in installer to install just the skill folder.
 $skill-installer install https://github.com/sideicon/interactive-study/tree/main/skills/interactive-study
 ```
 
-For manual installation, download the [repository ZIP](https://github.com/sideicon/interactive-study/archive/refs/heads/main.zip), extract it, and copy [skills/interactive-study](skills/interactive-study) into `~/.agents/skills/`. Check that `~/.agents/skills/interactive-study/SKILL.md` exists. Restart Codex if the skill doesn't appear. See the [Codex skills guide](https://developers.openai.com/codex/skills/) for other locations.
+For manual installation, extract the [skill ZIP](https://github.com/sideicon/interactive-study/raw/refs/heads/main/downloads/interactive-study.zip) and copy the entire `interactive-study` folder into `~/.agents/skills/`. Check that `~/.agents/skills/interactive-study/SKILL.md` exists. Restart Codex if the skill doesn't appear. See the [Codex skills guide](https://developers.openai.com/codex/skills/) for other locations.
 
 Pick a prompt and change the subject to suit you. You can switch modes mid-task.
 
@@ -60,5 +60,7 @@ The HTML includes the lesson and its solutions. Use fictional data in public exa
 You can modify, publish, and sell your version under the [Apache License 2.0](LICENSE). When distributing a fork, include the license, keep applicable notices and the attribution in [NOTICE](NOTICE), and prominently mark files you changed. Section 4 of the license gives the full redistribution terms.
 
 > Based on [Interactive Study](https://github.com/sideicon/interactive-study) by the Interactive Study contributors.
+
+Edit the [skill source](skills/interactive-study) and run `python tools/package_release.py` to rebuild the ZIP and AP Macro demo. If you publish a fork, update the download links and installer example to point to your copy.
 
 Before opening a pull request, run `python -m unittest discover -s tests` and try both a correct answer and a likely mistake in the browser. For a new activity, explain which decision the learner is practicing and how the follow-up checks it independently.
