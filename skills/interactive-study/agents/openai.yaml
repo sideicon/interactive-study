@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interactive Study"
+  short_description: "Practice a skill and find the step that trips you up"
+  default_prompt: "Use $interactive-study to help me learn a topic by trying it, finding where I get stuck, and practicing that step."

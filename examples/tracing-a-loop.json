@@ -1,0 +1,50 @@
+{
+  "title": "Tracing a loop",
+  "start": "predict",
+  "steps": {
+    "predict": {
+      "type": "number",
+      "label": "Predict the final value",
+      "scene": "score = 2\nfor i in range(3):\n    score += 4",
+      "prompt": "What is score after the loop finishes?",
+      "answer": 14,
+      "target": "counting iterations without losing the starting value",
+      "retest": "newScore",
+      "hint": "Make one mark for each time the indented line runs.",
+      "why": "Start at 2 and add 4 three times. The values are 6, 10 and 14.",
+      "misses": [
+        {"answer": 12, "feedback": "Three additions do give 12. Check what score held before the first one."},
+        {"answer": 10, "feedback": "That is the value after two additions. Check how many times the loop runs.", "next": "count"}
+      ],
+      "next": "fresh"
+    },
+    "newScore": {
+      "type": "number",
+      "label": "A different starting score",
+      "scene": "score = 5\nfor i in range(4):\n    score += 2",
+      "prompt": "What is the final score?",
+      "answer": 13,
+      "hint": "Separate the initial assignment from the changes.",
+      "why": "Four additions of 2 add 8 to the initial 5. The final value is 13."
+    },
+    "count": {
+      "type": "choice",
+      "label": "Look inside the loop",
+      "prompt": "In Python, which values does i take in range(3)?",
+      "options": ["1, 2, 3", "0, 1", "0, 1, 2"],
+      "answer": "0, 1, 2",
+      "hint": "Start at zero and stop just before 3.",
+      "why": "The loop visits 0, 1 and 2. The three additions take score from 2 to 6 to 10 to 14.",
+      "next": "fresh"
+    },
+    "fresh": {
+      "type": "number",
+      "label": "Try a different loop",
+      "scene": "coins = 19\nfor turn in range(4):\n    coins -= 3",
+      "prompt": "How many coins are left?",
+      "answer": 7,
+      "hint": "Write the starting balance separately from the four turns.",
+      "why": "The balance starts at 19, then goes to 16, 13, 10 and 7."
+    }
+  }
+}

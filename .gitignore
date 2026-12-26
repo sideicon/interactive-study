@@ -1,0 +1,19 @@
+# Private attempts and lesson drafts
+*-progress.json
+/local/
+/private/
+/*.json
+/*.html
+*.zip
+.env
+.env.*
+*.log
+# Development tools
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

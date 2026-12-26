@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Interactive Study</title>
+<style>
+:root{--paper:#f6f6f0;--card:#fff;--ink:#152e31;--muted:#536568;--green:#086456;--mint:#e5f5ed;--line:#d7e0dd;--blue:#2959ae;--gold:#99500c;--amber:#fff2d9;--violet:#864796;--shadow:0 4px 16px #173b3410}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--green)}
+button,select,summary{cursor:pointer}
+h1,h2,h3,p{margin:0;text-wrap:pretty}
+h1{font-size:clamp(24px,3.1vw,36px);line-height:1.16;letter-spacing:-.038em}
+h2{font-size:clamp(21px,2.3vw,27px);line-height:1.22;letter-spacing:-.025em}
+h3{font-size:18px;line-height:1.35}
+button,select{font-size:14px;line-height:1.35;font-weight:600;background:var(--card);border-radius:11px;border:1px solid #c8d5d2;padding:10px 15px;min-height:42px}
+button:enabled:hover,select:hover{background:#edf5f2;border-color:#7f9c96}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #168eae;outline-offset:3px}
+button[aria-pressed=true],button[aria-pressed=true]:hover{color:var(--green);background:var(--mint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+button:disabled{cursor:default}
+.primary,.primary:enabled:hover{background:var(--green);border-color:var(--green);color:white;padding-inline:23px;min-height:46px}
+.primary:enabled:hover{background:#034b42}
+.quiet{background:transparent;border-color:transparent;color:var(--green);padding-inline:9px}
+a{color:var(--green);text-underline-offset:3px}
+small,.small{color:var(--muted);font-size:14px;line-height:1.45}
+.wrap{max-width:1150px;width:93%;margin:auto}
+.single .wrap{max-width:790px}
+.topbar{background:white;border-bottom:1px solid var(--line)}
+.row,.spread,.brand,.actions,.modes,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.spread,.bar{justify-content:space-between}
+.bar{min-height:72px;padding:10px 0}
+.brand{font-size:19px;font-weight:750;letter-spacing:-.5px;gap:9px}
+.brand svg{width:34px;height:34px}
+#history{display:inline-flex;align-items:center;gap:7px}
+.heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:17px;padding:30px 0 24px}
+.kicker{font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:var(--green);margin-bottom:7px}
+.modes{gap:3px;padding:4px;border:1px solid var(--line);border-radius:14px;background:#e8ede8}
+.modes button{background:transparent;border:0;min-height:38px;padding:8px 13px;color:#405457}
+.modes button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #133b3225;color:var(--green)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:24px;padding-bottom:18px}
+.single .layout{display:block}.stack{display:grid;gap:16px;min-width:0}
+aside{padding:14px 0}
+.mapTitle{font-size:15px;font-weight:700}
+#mapButton{display:none}
+progress{appearance:none;width:100%;height:6px;border:0;border-radius:6px;overflow:hidden;background:#dce5df;margin:10px 0 14px;display:block}
+progress::-webkit-progress-bar{background:#dce5df}progress::-webkit-progress-value{background:var(--green)}progress::-moz-progress-bar{background:var(--green)}
+nav{display:grid;gap:4px}
+nav button{display:grid;grid-template-columns:28px 1fr 17px;align-items:center;gap:7px;text-align:left;min-height:44px;font-weight:550;padding:9px 10px;border-color:transparent;background:transparent}
+nav button[aria-current=true]{color:#065747;background:#d9eee3;font-weight:710}
+.index{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.state{border:1.6px solid #a5b8b2;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-weight:bold;font-size:12px;line-height:1}
+.state.done{background:var(--green);border-color:var(--green);color:white}
+.state.revisit{background:var(--amber);border-color:#b67328;color:var(--gold)}
+.state.started,.state.practiced{border-color:var(--green);color:var(--green)}
+#labButton{width:100%;margin-top:18px;background:#fffefa}
+.sheet,dialog{background:var(--card);border-radius:22px;border:1px solid var(--line);padding:clamp(20px,3vw,34px);box-shadow:var(--shadow);color:var(--ink);min-width:0}
+#subhead{font-size:13px;color:var(--green);font-weight:700;letter-spacing:.03em}
+.short{font-size:13px;color:var(--muted)}
+#scene,.prompt,.textBlock,.note{white-space:pre-wrap}
+#scene{color:#3c5053;font-size:17px}
+.prompt{font-size:18px;font-weight:650;line-height:1.38}
+#problem{display:grid;gap:14px}
+#problem:focus,h2:focus{outline:none}
+#work:empty,#notice:empty,#extra:empty,#stepHead:empty,#actions:empty,#problem:empty,#diagram:empty,#modeNote:empty{display:none}
+.choiceSet,.orderList{display:grid;gap:9px}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;font-weight:500;min-height:50px;padding:11px 14px;font-size:16px;border-radius:12px}
+.key{display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;background:#f1f4f3;border-radius:7px;color:#4a5c5e;font-size:13px;font-weight:700}
+[aria-pressed=true] .key{background:var(--green);color:white}
+.number{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.number input,textarea{border:1px solid #adbfb9;border-radius:12px;background:#fcfdfc;padding:12px;max-width:100%}
+.number input{width:170px;font-size:21px;font-weight:650;text-align:center}
+.tiles{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin:10px 0}
+.tiles button{min-height:56px;background:#f0f3f6;padding:0;color:var(--muted)}
+.tiles button[aria-pressed=true]{background:var(--green);color:white}
+.tileCount{font-variant-numeric:tabular-nums;color:var(--green)}
+.orderList{background:#f2f6f4;padding:12px;border-radius:13px;margin-bottom:10px}
+.orderList button{flex:1;text-align:left;background:white}
+.orderList button::after{content:"×";float:right;margin-left:12px}
+.actions{border-top:1px solid var(--line);padding-top:18px;margin-top:4px;gap:7px}
+.actions .primary{margin-left:auto}
+.note,.tip{border-radius:14px;background:#edf3fd;color:#204784;padding:15px 18px;display:grid;gap:7px}
+.tip{background:#eff4f3;color:var(--ink)}
+.note.good{background:var(--mint);color:#065648}
+.note.retry{background:var(--amber);color:#77420d}
+.note:focus,.tip:focus{outline:none}
+.note button,.tip button{justify-self:start;white-space:normal}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{font-weight:650;color:var(--green)}
+details[open] summary{margin-bottom:10px}
+#modeNote{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#modeNote button{padding:5px 0;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+footer{font-size:13px;padding:10px 0 28px;color:var(--muted)}
+footer details{border:0;padding-top:8px}
+footer summary{font-weight:500}
+footer pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}
+dialog{width:min(92%,650px);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#0f292f73}
+textarea{width:100%;resize:vertical;font-size:15px}
+.attempt{display:grid;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
+.goodText{color:var(--green)}.retryText{color:var(--gold)}
+.figure{background:#f7faf9;border:1px solid #dbe6e1;border-radius:16px;padding:13px}
+.figure svg{display:block;width:100%;height:auto;max-height:290px;margin:auto;overflow:visible}
+.figure text{font:600 13px "Segoe UI",system-ui,sans-serif}
+.graphLayout{display:grid;grid-template-columns:minmax(295px,1.6fr) minmax(200px,1fr);gap:16px;align-items:center}
+.coachLead{color:#76450f;font-size:15px}
+.recommend{background:var(--mint);border-radius:14px;padding:16px;display:grid;gap:8px}
+.recommend button{justify-self:start}
+.shifts{display:grid;gap:9px}
+.shiftPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shiftPair button{padding:8px 5px;min-height:44px;font-size:14px}
+.labRange{display:grid;grid-template-columns:55px 1fr 58px;align-items:center;gap:9px}
+.labRange input{width:100%;min-height:32px}
+.frqCase{background:#f1f6f4;padding:16px 20px;border-radius:12px}
+.check{display:flex;align-items:baseline;gap:10px;padding:6px 0}
+.check input{flex-shrink:0;width:17px;height:17px}
+@media(max-width:980px){.layout{grid-template-columns:232px minmax(0,1fr);gap:15px}.graphLayout{grid-template-columns:1fr}.shifts{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{min-height:64px}.sheet{padding:23px}.heading{padding:22px 0}}
+@media(max-width:790px){.wrap{width:94%}.layout{grid-template-columns:1fr}.heading{padding:20px 0 14px}.modes{flex:1 1 100%;flex-wrap:nowrap}.modes button{flex:auto}.mapTitle{display:none}#mapButton{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px;flex:1}aside{padding:0 5px}aside:not(.open) nav,aside:not(.open) #labButton{display:none}progress{margin:4px 0 0}nav{margin-top:10px}#labButton{margin-top:10px}.bar{padding:8px 0}.short{font-size:12px}.sheet{padding:20px;border-radius:18px}}
+@media(max-width:530px){.bar{gap:4px}.brand{font-size:16px;gap:6px}.brand svg{width:26px;height:26px}#history{font-size:13px;padding:8px;min-height:40px}#history svg{display:none}.modes button{padding:6px 5px;font-size:13px}.sheet{padding:17px;gap:14px}.heading{gap:12px}.actions{gap:4px}.actions .primary{flex-basis:100%;margin:5px 0 0}.shifts{grid-template-columns:1fr}.shiftPair{gap:7px}.figure{padding:7px}.graphLayout{gap:10px}#scene,.choice{font-size:16px}.prompt{font-size:17px}.tiles{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr))}.choice{padding:10px}.modeChoice{width:100%}.small,small{font-size:13px}.kicker{font-size:11px}#examples{max-width:140px;padding:8px}.labRange{grid-template-columns:40px 1fr 46px}}
+@media(min-width:981px) and (max-height:870px){.heading{padding:18px 0}.bar{min-height:58px;padding:7px 0}.sheet{padding:22px 28px}.stack{gap:12px}#problem{gap:8px}.figure svg{max-height:225px}.actions{padding-top:11px}.figure{padding:10px}nav button{min-height:38px;padding:7px 9px}}
+.roundTools{display:grid;gap:9px}
+.roundTools details,.roundTools details[open]{padding:0;border:0}
+.roundTools summary{font-size:14px}
+.roundTools .check{padding:0;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.roundTools textarea{margin-top:8px}
+.answerReview{border:1px solid var(--line);border-radius:14px;padding:14px;background:#f9fbfa;display:grid;gap:8px}
+.answerReview .check{align-items:start;margin:0;padding:6px 0}
+.responseText{min-height:110px}
+.pathCard{background:var(--mint);border:1px solid #c5e5d9;border-radius:13px;padding:14px;display:grid;gap:6px;margin-bottom:16px}
+.pathCard button{background:transparent;border:none;text-align:left;color:#095d51;padding:0;font-weight:700;min-height:34px;font-size:15px}
+.pathCard button:hover{text-decoration:underline}
+.pathCard .small{font-size:13px}
+.mapLegend{margin-top:10px;font-size:12px}
+.sideBtn{width:100%;margin-top:8px}
+.attempt summary{font-size:14px}
+.attempt details{padding:4px 0;border:none}
+.skillList{display:grid;gap:12px}
+.skillRow{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:12px}
+.skillRow button{justify-self:start}
+.questionTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.sectionHint{margin-top:9px;background:var(--mint);border-radius:11px;padding:10px 14px}
+.mapLegend span{font-weight:700}
+dialog .modalHead{position:sticky;top:-2px;background:#fff;z-index:2;padding-block:4px}
+dialog{scroll-padding-top:64px}
+button[aria-pressed=true].mark{font-weight:700}
+@media(max-width:790px){aside:not(.open) .mapLegend,aside:not(.open) .sideBtn{display:none}.pathCard{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 10px;margin-bottom:3px;flex-wrap:wrap}.pathCard .small{display:none}.pathCard button{font-size:14px}.questionTools{gap:9px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#086456"/><path d="M6 10q6-1 11 3v15q-5-4-11-3z" fill="#fcffef"/><path d="M30 10q-6-1-11 3v15q5-4 11-3z" fill="#a4e8c1"/><path d="M18 3l1.6 4 3.9 1.2-3.9 1.3L18 13l-1.5-3.5-4-1.3 4-1.2z" fill="#ffcf55"/></svg>Interactive Study</div>
+  <button id="history"><svg aria-hidden="true" width="17" height="17" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3" width="13" height="15" rx="2"/><path d="M7 1v4m6-4v4M7 9h6m-6 4h4"/></svg>My attempts</button>
+</div></header>
+<div class="wrap">
+  <div class="heading">
+    <div><p id="courseName" class="kicker"></p><h1 id="title"></h1></div>
+    <div class="modes" role="group" aria-label="Study mode"><button data-mode="mixed">Mixed</button><button data-mode="hands">Hands-on</button><button data-mode="talk">Talk it through</button></div>
+  </div>
+  <div class="layout">
+    <aside id="sidebar" hidden>
+      <div class="pathCard" id="findGaps" hidden><button id="quickStart">Find my gaps →</button><span class="small" id="scanNote">Try one question per topic, then pick what to review.</span></div>
+      <div class="spread"><span class="mapTitle">Unit map</span><button class="quiet" id="mapButton" aria-expanded="false" aria-controls="map">Topics &amp; graph lab ▾</button><span class="small" id="count"></span></div>
+      <progress id="progress" aria-label="Topics finished"></progress>
+      <nav id="map" aria-label="Topics"></nav>
+      <div class="mapLegend small"><span class="goodText">✓</span> Independent &nbsp; <span class="retryText">↻</span> Review &nbsp; <span class="goodText">R</span> Retried</div>
+      <button id="labButton">Open graph lab ↗</button>
+      <button id="moneyButton" class="sideBtn" hidden>Multiplier lab ↗</button>
+      <button id="report" class="sideBtn quiet">See recap</button>
+    </aside>
+    <main class="stack">
+      <section class="sheet stack" id="sheet">
+        <div class="spread" id="stepHead"><div id="subhead"></div><span id="settings"></span></div>
+        <div id="modeNote" class="small"></div>
+        <div id="problem" tabindex="-1"></div>
+        <div id="diagram"></div>
+        <div id="extra"></div>
+        <div id="work"></div>
+        <div id="tools" class="roundTools" hidden></div>
+        <div id="notice" role="status" aria-live="polite"></div>
+        <div id="actions" class="actions"></div>
+      </section>
+      <footer>
+        <span id="foot"></span>
+        <details>
+          <summary>Interactive Study · Credits and license</summary>
+          <a href="https://github.com/sideicon/interactive-study" target="_blank" rel="noopener noreferrer">Visit the original project</a>
+          <pre><!--PROJECT_CREDIT--></pre>
+        </details>
+      </footer>
+    </main>
+  </div>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="stack">
+  <div class="spread modalHead"><h2 id="modalTitle"></h2><button id="close">Close</button></div>
+  <div id="modalBody" class="stack"></div>
+</div></dialog>
+<noscript>This practice activity needs JavaScript. Open the file in a browser with JavaScript enabled.</noscript>
+<script id="lesson" type="application/json"><!--LESSON_DATA--></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function el(tag, text, css, parent) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (css) item.className = css;
+  if (parent) parent.append(item);
+  return item;
+}
+function btn(text, fn, css, parent) {
+  const b = el('button', text, css, parent);
+  b.type = 'button';
+  b.onclick = fn;
+  return b;
+}
+const press = (b, value) => b.setAttribute('aria-pressed', String(value));
+const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const fmt = v => Array.isArray(v) ? v.join(' → ') : String(v);
+let course = JSON.parse($('lesson').textContent);
+/*COURSE*/
+const {steps, topics} = course;
+const labels = {mixed:'Mixed',hands:'Hands-on',talk:'Talk it through'};
+let mode = 'mixed', example = 0, current = course.start, view = 'question', scanning = false;
+const records = new Map();
+const previous = [];
+const reviewFor = new Map();
+for (const [id,q] of Object.entries(steps)) if(q.retest) reviewFor.set(q.retest,id);
+const rootId = id => reviewFor.get(id) || id;
+const fresh = () => ({draft:null, tries:[], hint:false, guided:false, coachPick:null, coachDone:false, status:'', feedback:'', reasons:'', unsure:false, criteria:[]});
+function record(id) {
+  if (!records.has(id)) records.set(id,{...fresh(),repeated:previous.some(([seen])=>seen===id)});
+  return records.get(id);
+}
+const group = id => topics?.find(t=>t.ids.includes(rootId(id)));
+const wording = x => Array.isArray(x) ? x[example] : x;
+const solved = r => !!r?.status;
+function result(r) {
+  if (!r) return 'Untried';
+  if (r.status === 'shown') return 'Solution shown';
+  if (r.status === 'moved') return 'Smaller step';
+  if (r.status === 'compared') return r.complete ? 'Self-checked' : 'Needs revision';
+  if (!r.status) return r.tries.length ? 'Retry' : (r.guided || r.hint || r.comparing ? 'In practice' : 'Untried');
+  if (r.unsure) return 'Unsure';
+  if (r.hint || r.guided) return 'With guidance';
+  if (r.repeated) return 'Practiced again';
+  return r.tries.length > 1 ? 'Revised' : 'First try';
+}
+const isFirst = r => result(r) === 'First try';
+const recalled = r => r?.status==='correct' && !r.hint && !r.guided && !r.unsure && r.tries.length===1;
+const started = r => !!r && (result(r)!=='Untried' || r.draft!==null || r.reasons || r.oral);
+// A retest supplies evidence only for the decision it actually checks.
+function latest(id) {
+  const follow=records.get(steps[id]?.retest);
+  return result(follow)!=='Untried' ? follow : records.get(id);
+}
+function needsReview(id) {
+  const r=latest(id);
+  const selfChecked=r?.status==='compared' && r.complete && !r.unsure && !r.hint && !r.guided && !r.sawExample;
+  return !!r && !recalled(r) && !selfChecked &&
+    (result(r)!=='Untried' || r.repeated);
+}
+const showValue = (q,v) => fmt(v) + (q.unit ? ' ' + q.unit : q.type === 'tiles' ? ' of ' + q.parts + ' parts' : '');
+function go(id, focus = true) {
+  view = 'question';
+  current = id;
+  $('sidebar').classList.remove('open');
+  $('mapButton').setAttribute('aria-expanded','false');
+  render();
+  if (focus) {
+    $('problem').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function openTopic(t) {
+  scanning=false;
+  const first = t.ids.find(id=>!solved(records.get(id)));
+  const pending=t.ids.map(id=>steps[id].retest).find(id=>records.has(id)&&!solved(records.get(id)));
+  const weak=t.ids.find(needsReview);
+  go(pending || first || weak || t.ids[0]);
+}
+function recap() {
+  scanning=false;view='summary';
+  $('sidebar').classList.remove('open');$('mapButton').setAttribute('aria-expanded','false');
+  render();$('problem').focus({preventScroll:true});window.scrollTo(0,0);
+}
+function nextQuestion(r) {
+  if (scanning) return course.scan.find(id=>!solved(records.get(id)));
+  if (r.status==='moved') return r.next;
+  if (reviewFor.has(current) || r.repeated) {
+    const t=group(current);
+    if (t) return t.ids.find(id=>!solved(records.get(id))) || topics.flatMap(g=>g.ids).find(id=>!solved(records.get(id)));
+    let id=steps[rootId(current)].next;
+    while(id && solved(records.get(id))) id=records.get(id).next;
+    return id;
+  }
+  return r.next;
+}
+function jumpNext(r) {const id=nextQuestion(r);if(id)go(id);else recap()}
+$('report').onclick=recap;
+$('quickStart').onclick=()=>{
+  const step=course.scan.find(id=>!solved(records.get(id)));
+  if(scanning || !step) return recap();
+  scanning=true;go(step);
+};
+function setMode(next) {
+  if (view==='question' && !solved(record(current))) {
+    const r=record(current);
+    if (next==='talk' && r.coachPick===null) r.coachDone=false;
+    if (next==='hands') {r.manual=false;r.coaching=false}
+  }
+  mode = next;
+  render();
+}
+for (const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>setMode(b.dataset.mode);
+function updateMap() {
+  if (!topics) return;
+  if (course.scan) {
+    $('findGaps').hidden=false;
+    const covered=course.scan.filter(id=>solved(records.get(id))).length;
+    $('quickStart').textContent=scanning?'Pause & review':covered===course.scan.length?'Review my unit check →':covered?'Find my gaps · '+covered+'/'+course.scan.length+' →':'Find my gaps →';
+  }
+  const nav = $('map');
+  nav.replaceChildren();
+  let complete = 0;
+  topics.forEach(t=>{
+    const rs = t.ids.map(id=>records.get(id));
+    const done = rs.every(solved);
+    const tried = rs.some(r=>r && (solved(r) || r.tries.length || r.guided || r.hint));
+    if (done) complete++;
+    const independent=t.ids.every(id=>isFirst(latest(id)));
+    const state = done ? (independent ? 'done' : t.ids.some(needsReview) ? 'revisit' : 'practiced') : tried ? 'started' : '';
+    const b = btn('', ()=>openTopic(t), '', nav);
+    b.setAttribute('aria-current',String(view === 'question' && group(current)===t));
+    el('span', t.num,'index',b);
+    el('span', t.name,'',b);
+    const dot = el('span',({done:'✓',revisit:'↻',started:'•',practiced:'R'})[state] || '', 'state '+state, b);
+    dot.setAttribute('aria-hidden','true');
+    b.setAttribute('aria-label',t.num+' '+t.name+', '+(({done:'independent success',revisit:'review',started:'in progress',practiced:'recalled on retry'})[state]||'untried'));
+  });
+  $('progress').max=topics.length;
+  $('progress').value=complete;
+  $('count').textContent=complete+' / '+topics.length+' done';
+  if(scanning) {
+    const answered=course.scan.filter(id=>solved(records.get(id))).length;
+    $('count').textContent=answered+' / '+course.scan.length+' sampled';
+    $('progress').value=answered;
+    $('progress').setAttribute('aria-label','Unit check questions answered');
+  } else $('progress').setAttribute('aria-label','Topics finished');
+  if (course.frq) {
+    const b=btn('Written practice',()=>{scanning=false;view='frq';$('sidebar').classList.remove('open');$('mapButton').setAttribute('aria-expanded','false');render();window.scrollTo(0,0)},'',nav);
+    b.style.gridTemplateColumns='1fr';
+    b.setAttribute('aria-current',String(view==='frq'));
+  }
+}
+$('mapButton').onclick=()=>{
+  const opened=$('sidebar').classList.toggle('open');
+  $('mapButton').setAttribute('aria-expanded',String(opened));
+};
+function showModal(title) {
+  $('modalTitle').textContent=title;
+  $('modalBody').replaceChildren();
+  if (!$('modal').open) $('modal').showModal();
+  $('modal').scrollTop=0;
+  return $('modalBody');
+}
+$('close').onclick=()=>$('modal').close();
+$('labButton').onclick=()=>course.lab(showModal('AD–AS graph lab'));
+$('moneyButton').hidden=!course.money;
+$('moneyButton').onclick=()=>course.money(showModal('Multiplier lab'));
+// Sessions are exported only when the learner requests a local progress file.
+function snapshot() {
+  return {
+    format:'interactive-study-v2',lesson:course.title,
+    items:Object.entries(steps).map(([id,q])=>[id,q.type,q.label,q.prompt]),
+    view,current,mode,example,scanning,records:[...records],previous,
+    written:course.exportWriting?.()
+  };
+}
+function readAttempt(entry) {
+  const fail=()=>{throw Error('Invalid attempt')};
+  if (!Array.isArray(entry) || entry.length!==2) fail();
+  const [id,source]=entry;
+  if(typeof id!=='string' || !Object.hasOwn(steps,id) || !source) fail();
+  const q=steps[id],r=fresh();
+  const validList=(a,valid)=>Array.isArray(a) && a.every(valid) && new Set(a).size===a.length;
+  const isTile=n=>Number.isInteger(n)&&n>=1&&n<=q.parts;
+  const option=x=>q.options?.includes(x);
+  function valid(v,draft=false) {
+    switch(q.type) {
+      case 'tiles': return draft?validList(v,isTile):Number.isInteger(v)&&v>=0&&v<=q.parts;
+      case 'number': return draft?typeof v==='string':Number.isFinite(v);
+      case 'response': return typeof v==='string';
+      case 'order': return validList(v,option) && (draft||v.length===q.options.length);
+      default: return option(v);
+    }
+  }
+  if (source.draft!==null && !valid(source.draft,true)) fail();
+  if (!Array.isArray(source.tries) || !source.tries.every(v=>valid(v))) fail();
+  if (!['','correct','shown','moved','compared'].includes(source.status)) fail();
+  if (!validList(source.criteria,n=>Number.isInteger(n)&&n>=0&&n<(q.criteria?.length||0))) fail();
+  if (![null,1,2].includes(source.coachPick)) fail();
+  for(const k of ['feedback','reasons','focus']) if(typeof source[k]==='string')r[k]=source[k];
+  for(const k of ['hint','guided','coachDone','coaching','reverse','repeated','manual','unsure','oral','comparing','sawExample']) r[k]=source[k]===true;
+  for(const k of ['draft','tries','criteria','status','coachPick']) r[k]=source[k];
+  const last=r.tries.at(-1);
+  if(r.status==='correct' && (q.type==='response'||!equal(last,q.answer))) fail();
+  if (q.type!=='response' && (r.comparing || r.status==='compared')) fail();
+  if (r.status==='compared') {
+    if(!r.comparing || !r.tries.length)fail();
+    r.complete=r.criteria.length===q.criteria.length;
+  }
+  if (source.probe) {
+    if(!Array.isArray(source.probe)||source.probe.length!==4||!source.probe.every(s=>typeof s==='string'))fail();
+    r.probe=source.probe;
+  }
+  if (r.coachPick!==null && !r.probe && !q.coach) fail();
+  if (r.status==='moved') {
+    r.next=q.misses?.find(m=>m.answer===undefined || equal(m.answer,last))?.next;
+    if(!r.next)fail();
+  } else if(solved(r)) r.next=q.next;
+  return [id,r];
+}
+function loadSnapshot(data) {
+  const source=snapshot();
+  if(data?.format!==source.format || data.lesson!==course.title || !equal(data.items,source.items))
+    throw Error('Wrong exercise');
+  if(typeof data.current!=='string'|| !Object.hasOwn(steps,data.current) || !Object.hasOwn(labels,data.mode) ||
+      !['question','summary',...(course.frq?['frq']:[])].includes(data.view) ||
+      !Number.isInteger(data.example)||data.example<0||data.example>=(course.themes?.length||1) ||
+      (data.scanning && !course.scan?.includes(data.current))) throw Error('Invalid position');
+  const newRecords=new Map(data.records.map(readAttempt)), old=data.previous.map(readAttempt);
+  if(!newRecords.has(data.current) || newRecords.size!==data.records.length)throw Error('Missing current exercise');
+  course.importWriting?.(data.written);
+  records.clear();newRecords.forEach((r,id)=>records.set(id,r));
+  previous.length=0;for(const item of old)previous.push(item);
+  current=data.current;mode=data.mode;view=data.view;example=data.example;scanning=!!data.scanning;
+  $('modal').close();$('sidebar').classList.remove('open');$('mapButton').setAttribute('aria-expanded','false');
+  render();window.scrollTo(0,0);
+}
+function saveControls(box) {
+  const block=el('div','','',box);
+  const line=el('div','','row',block);
+  const picker=el('input',undefined,'',block);
+  picker.type='file';picker.accept='.json,application/json';picker.hidden=true;
+  const message=el('p','The saved file contains your answers and notes. Load it in this same activity.','small',block);
+  message.setAttribute('role','status');
+  btn('Save progress',()=>{
+    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'});
+    const a=el('a');a.href=URL.createObjectURL(blob);
+    a.download='study-'+(course.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,44)||'session')+'-progress.json';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    message.textContent='Keep the downloaded progress file private. It includes your writing and attempts.';
+  },'',line);
+  btn('Load progress',()=>{picker.value='';picker.click()},'',line);
+  picker.onchange=async()=>{
+    const file=picker.files[0];if(!file)return;
+    try {
+      const data=JSON.parse(await file.text());
+      if(entries().length || course.hasWriting?.()) {
+        if(!window.confirm('Replace the work in this tab with the saved session?'))return;
+      }
+      loadSnapshot(data);
+    } catch {
+      message.textContent='Could not load this file. Choose the matching progress JSON saved from this version of the activity.';
+    }
+  };
+}
+function copyBox(text, box) {
+  const output=el('textarea','', '',box);
+  output.readOnly=true;
+  output.value=text;
+  output.rows=6;
+  output.setAttribute('aria-label','Note to paste in chat');
+  const row=el('div','','row',box);
+  const copy=btn('Copy for chat',async ()=>{
+    try {await navigator.clipboard.writeText(output.value);copy.textContent='Copied ✓'}
+    catch { output.focus();output.select();copy.textContent='Selected · use Copy' }
+  },'primary',row);
+}
+function entries() {
+  return [...previous, ...records].filter(([,r])=>started(r));
+}
+function logLine(id, r) {
+  const q=steps[id];
+  const notes = [(topics?id+' · ':'')+q.label, result(r)];
+  if (r.tries.length) notes.push('attempts '+r.tries.map(v=>showValue(q,v)).join(' / '));
+  if (r.hint) notes.push('hint used');
+  if (r.sawExample) notes.push('worked example viewed');
+  if (r.unsure) notes.push('learner marked unsure');
+  if (r.coachPick!==null) {
+    const guide=r.probe||q.coach;
+    notes.push('guide “'+guide[0]+'” → “'+guide[r.coachPick]+'” ('+(r.coachPick===1?'correct':'missed')+')');
+  }
+  if (r.focus) notes.push(r.focus);
+  if (r.reasons) notes.push('learner reasoning “'+r.reasons+'”');
+  if (q.type==='response' && r.comparing) {
+    notes.push('model viewed');
+    const missing=q.criteria.filter((_,i)=>!r.criteria.includes(i));
+    if(r.status==='shown' && !r.tries.length) notes.push('no attempt recorded');
+    if(missing.length && r.status!=='shown') notes.push('not yet self-checked — '+missing.join(' / '));
+  }
+  return notes.join(' · ');
+}
+function handoff() {
+  const text = ['Use $interactive-study in '+labels[mode]+' mode to help me with '+(course.eyebrow?course.eyebrow+' · ':'')+course.title+'.'];
+  if (course.themes) text.push('Example setting — '+course.themes[example]+'.');
+  const targets=reviewQueue();
+  if (targets.length) text.push('Worth checking next — '+targets.slice(0,3).map(([id])=>steps[id].target || steps[id].label).join(' / ')+'.');
+  const logs=entries();
+  const included=logs.filter(([id,r])=>logs.length<=12 || !isFirst(r) || r.reasons || id===current);
+  if (logs.length>included.length) text.push('Other first-try answers — '+logs.filter(entry=>!included.includes(entry)).map(([id])=>steps[id].label).join(', '));
+  for (const [id,r] of included) text.push(logLine(id,r));
+  if (view==='question') {
+    const q=steps[current], r=record(current);
+    text.push('Current activity — '+[wording(q.scene),q.prompt,q.options?.join(' / '),q.unit,q.graph?.description].filter(Boolean).join(' '));
+    if (!solved(r) && !r.comparing && r.draft!==null) text.push('My draft — '+(q.type==='number'?r.draft:showValue(q,value(q,r))));
+  } else if(targets.length) {
+    const q=steps[targets[0][0]];
+    text.push('Practice context — '+[wording(q.scene),q.prompt].filter(Boolean).join(' '));
+  }
+  if (view==='frq'||course.hasWriting?.()) text.push(course.writtenNote());
+  text.push('Use my attempts as evidence. Ask me one small question about an unresolved step and wait for my answer.');
+  return text.join('\n');
+}
+function attemptList(box) {
+  const logs=entries();
+  if (!logs.length && !course.hasWriting?.()) el('p','No answers checked yet. Try a move or ask for a hint.','small',box);
+  const list=el('div','','',box);
+  for (const [id,r] of logs) {
+    const q=steps[id];
+    const row=el('div','','attempt',list);
+    const line=el('div','','spread',row);
+    el('strong',q.label,'',line);
+    el('span',result(r),'small '+(recalled(r)?'goodText':'retryText'),line);
+    if (r.tries.length) el('p',r.tries.map(v=>showValue(q,v)).join(' → '),'small',row);
+    const info=[r.hint?'Hint used':'',r.guided?'Guided step':'',r.sawExample?'Example viewed':'',r.unsure?'Unsure':''].filter(Boolean);
+    if(info.length) el('span',info.join(' · '),'small',row);
+    if (r.reasons) el('span','Your reasoning — '+r.reasons,'small',row);
+    if (r.focus) el('p',r.focus,'small',row);
+    if (q.type==='response' && r.comparing && r.status!=='shown') el('p',r.criteria.length+' of '+q.criteria.length+' points self-checked','small',row);
+    if (solved(r) && records.get(id)===r) {
+      const show=btn('Review this step',()=>{if($('modal').open)$('modal').close();scanning=false;go(id)},'quiet',row);
+      show.style.justifySelf='start';
+    }
+  }
+  if(course.hasWriting?.()) {
+    const writing=el('details','','',list);
+    el('summary','Written practice · '+course.writingSummary(),'',writing);
+    el('p',course.writtenNote(),'small textBlock',writing);
+  }
+}
+function reviewQueue() {
+  const result=[];
+  for (const id of records.keys()) if (!reviewFor.has(id) && needsReview(id)) result.push([id,latest(id)]);
+  const priority=r=> !r.status || r.status==='shown' ? 0 : r.status==='moved' || r.status==='compared' ? 1 : r.guided || r.hint || r.unsure ? 2 : 3;
+  return result.sort((a,b)=>priority(a[1])-priority(b[1]));
+}
+function mostUseful(){return reviewQueue()[0]}
+function repeat(id) {
+  const last=records.get(id);
+  if(last) previous.push([id,last]);
+  const follow=steps[id].retest;
+  if (follow && records.has(follow)) {
+    if (started(records.get(follow))) previous.push([follow,records.get(follow)]);
+    records.delete(follow);
+  }
+  records.set(id,{...fresh(),repeated:true});
+  scanning=false;
+  go(id);
+}
+function reviewButton(id,box,css='') {
+  const q=steps[id], retest=q.retest;
+  const task=retest && solved(records.get(id)) ? retest : id;
+  const r=records.get(task);
+  const label=!r?'Try a fresh case':!solved(r)?'Return to this step':'Try that step again';
+  btn(label,()=>{
+    if($('modal').open)$('modal').close();
+    scanning=false;
+    if(solved(r)) repeat(task); else go(task);
+  },css,box);
+}
+function historyDialog(chat=false) {
+  const box=showModal(chat?'Continue in chat':'My attempts');
+  el('p','Work stays in this tab. Save progress to return later or paste the note into a chat for live coaching. Nothing is sent automatically.','small',box);
+  if (!chat) {
+    saveControls(box);
+    const item=mostUseful();
+    if (item) {
+      const [id,r]=item,t=group(id),panel=el('div','','recommend',box);
+      el('strong','Worth checking · '+(t?t.num+' '+t.name:steps[id].label),'',panel);
+      el('p',steps[id].target?'Practice '+steps[id].target+'.':r.focus||steps[id].prompt,'',panel);
+      if (r.tries.length && steps[id].type!=='response') el('p','First answer on this attempt — '+showValue(steps[id],r.tries[0]),'small',panel);
+      reviewButton(id,panel);
+    }
+    const list=el('details','','',box);
+    el('summary','Review each attempt','',list);
+    if (entries().length<=4) list.open=true;
+    attemptList(list);
+  }
+  copyBox(handoff(),box);
+  if (!chat && (records.size || course.hasWriting?.())) {
+    btn('Start over',()=>{
+      const ask=showModal('Start a new session?');
+      el('p','This clears your attempts in this tab. Saved progress files stay on your device.','',ask);
+      btn('Clear and start again',()=>{
+        records.clear();previous.length=0;scanning=false;course.reset?.();$('modal').close();go(course.start);
+      },'primary',ask);
+    },'quiet',box);
+  }
+}
+$('history').onclick=()=>historyDialog();
+function finish() {
+  $('subhead').textContent='Session recap';
+  const block=$('problem'), queue=reviewQueue();
+  const remaining=topics?.find(t=>t.ids.some(id=>!solved(records.get(id))));
+  el('h2',remaining?'Your progress so far':'What to practice next','',block);
+  if (course.scan) {
+    const sampled=topics.filter(t=>t.ids.some(id=>result(records.get(id))!=='Untried'));
+    const count=sampled.length;
+    el('p',count+' of '+topics.length+' topics sampled. Each check covers one decision in a topic.','small',block);
+    const unseen=topics.filter(t=>!sampled.includes(t));
+    if (unseen.length) el('p','Untested topics · '+unseen.map(t=>t.num).join(', '),'small',block);
+  }
+  if (course.hasWriting?.()) {
+    const card=el('div','','tip',block);
+    el('strong','Written practice · '+course.writingSummary(),'',card);
+    btn('Return to my writing',()=>{view='frq';render();window.scrollTo(0,0)},'',card);
+  }
+  const independent=[...records].filter(([,r])=>isFirst(r));
+  if (independent.length) {
+    const details=el('details','','',block);
+    el('summary','First try without help · '+independent.length,'',details);
+    independent.forEach(([id])=>el('p',steps[id].label,'small',details));
+  }
+  if (queue.length) {
+    const [id,r]=queue[0];
+    const card=el('div','','recommend',block);
+    el('strong','Revisit “'+steps[id].label+'”'+(group(id)?' · '+group(id).num:''),'',card);
+    el('p',steps[id].target?'Practice '+steps[id].target+'.':r.focus||'Try the step again without help.','',card);
+    reviewButton(id,card);
+    if(queue.length>1){
+      const more=el('details','','',block);
+      el('summary','Other steps to review · '+(queue.length-1),'',more);
+      for(const [key] of queue.slice(1)){
+        const row=el('div','','skillRow',more);
+        el('strong',steps[key].label,'',row);
+        if(steps[key].target) el('p','Practice '+steps[key].target+'.','small',row);
+        reviewButton(key,row);
+      }
+    }
+  } else if (remaining) el('p','Choose another topic to see what still needs practice.','',block);
+  else if(entries().some(([,r])=>r.repeated || r.status==='compared')) el('p','You revisited the task. Try an unfamiliar version in chat to check whether you can do it independently.','',block);
+  else el('p','Explain one answer from memory. Change a detail and predict how the answer changes.','',block);
+  if (remaining) btn('Continue to '+remaining.num,()=>openTopic(remaining),'primary',$('actions'));
+  else if (course.frq) btn('Try written practice',()=>{view='frq';render();window.scrollTo(0,0)},'primary',$('actions'));
+  else btn('Continue in chat',()=>historyDialog(true),'primary',$('actions'));
+  const list=el('details','','',$('work'));
+  el('summary','See my attempts','',list);
+  attemptList(list);
+}
+function value(q,r) {
+  if (q.type==='number') return r.draft!==null && r.draft.trim()!=='' ? Number(r.draft.replace('−','-')) : null;
+  if (q.type==='tiles') return (r.draft || []).length;
+  return r.draft;
+}
+function changed(r) {
+  r.feedback='';
+  $('notice').replaceChildren();
+}
+function response(q,r,box) {
+  if (!r.comparing) {
+    const draft=el('textarea',undefined,'responseText',box);
+    draft.setAttribute('aria-label','Your own attempt');
+    draft.placeholder='Type your own response, or try the task away from the screen.';
+    draft.value=r.draft||'';
+    draft.oninput=()=>{r.draft=draft.value;changed(r)};
+    const done=el('label','','check',box);
+    const input=el('input',undefined,'',done);
+    input.type='checkbox';input.checked=!!r.oral;
+    input.onchange=()=>{r.oral=input.checked;changed(r)};
+    el('span','I tried it aloud or off screen.','',done);
+    el('p','No recording. Compare your attempt with an example and check the meaning yourself.','small',box);
+    return;
+  }
+  const review=el('div','','answerReview',box);
+  el('strong','Your attempt','',review);
+  el('p',r.draft?.trim()||(r.oral?'Tried off screen':'No attempt recorded.'),'textBlock',review);
+  el('strong','One possible response','',review);
+  el('p',q.answer,'textBlock',review);
+  (q.alternatives||[]).forEach(a=>el('p',a,'textBlock',review));
+  el('p',q.why,'small',review);
+  if (r.status==='shown') return;
+  el('strong','Which points did your attempt meet?','',review);
+  el('p','Different wording can work. This is a self-check.','small',review);
+  q.criteria.forEach((criterion,i)=>{
+    const row=el('label','','check',review);
+    const tick=el('input',undefined,'',row);
+    tick.type='checkbox';tick.checked=r.criteria.includes(i);tick.disabled=solved(r);
+    tick.onchange=()=>{r.criteria=tick.checked?[...r.criteria,i]:r.criteria.filter(n=>n!==i)};
+    el('span',criterion,'',row);
+  });
+}
+function finishResponse(q,r) {
+  r.complete=r.criteria.length===q.criteria.length;
+  r.status='compared';r.next=q.next;
+  if(!r.complete) r.focus='Try again with this point in mind — '+q.criteria.find((_,i)=>!r.criteria.includes(i));
+  render(true);
+}
+function optionalTools(q,r) {
+  const row=$('tools');row.hidden=false;
+  const line=el('div','','questionTools',row);
+  const flag=el('label','','check',line);
+  const mark=el('input',undefined,'',flag);mark.type='checkbox';mark.checked=r.unsure;
+  mark.onchange=()=>r.unsure=mark.checked;
+  el('span','I’m unsure','',flag);
+  const explain=el('details','','',line);
+  el('summary','Add my reasoning','',explain);
+  const text=el('textarea',undefined,'',row);
+  text.rows=2;text.hidden=true;text.value=r.reasons;
+  text.placeholder='What led you to this answer? Included in your chat note.';
+  text.setAttribute('aria-label','My reasoning');
+  text.oninput=()=>r.reasons=text.value;
+  explain.ontoggle=()=>{text.hidden=!explain.open};
+  explain.open=!!r.reasons;
+}
+function activity(q,r,box,locked) {
+  const type=q.type;
+  if (type==='response') return response(q,r,box);
+  if (type==='shift') return course.shift(q,r,box,locked,()=>changed(r));
+  if (type==='choice') {
+    const stack=el('div','','choiceSet',box);
+    q.options.forEach((option,i)=>{
+      const b=btn('',()=>{
+        r.draft=option;
+        for (const bt of stack.children) press(bt,bt===b);
+        changed(r);
+      },'choice',stack);
+      el('span',String.fromCharCode(65+i),'key',b);
+      el('span',option,'',b);
+      press(b,r.draft===option);b.disabled=locked;
+    });
+  }
+  if (type==='number') {
+    const field=el('label','','number',box);
+    const input=el('input',undefined,'',field);
+    input.autocomplete='off';input.placeholder='Your answer';
+    input.setAttribute('aria-label',q.prompt);
+    input.value=r.draft??'';
+    input.disabled=locked;
+    input.oninput=()=>{r.draft=input.value;changed(r)};
+    input.onkeydown=e=>{if (e.key==='Enter') check(q,r)};
+    if (q.unit) el('span',q.unit,'',field);
+  }
+  if (type==='tiles') {
+    const group=el('div','','tiles',box);
+    const count=el('p','','tileCount',box);
+    count.setAttribute('aria-live','polite');
+    const cols=n=>{for(let i=Math.min(q.parts,n);i>=3;i--) if(q.parts%i===0) return i;return Math.min(q.parts,n)};
+    group.style.setProperty('--cols',cols(10));group.style.setProperty('--mobile-cols',cols(5));
+    const selected=new Set(r.draft||[]);
+    const update=()=>count.textContent=selected.size+' of '+q.parts+' marked';
+    for(let i=1;i<=q.parts;i++) {
+      const b=btn('',()=>{
+        selected.has(i)?selected.delete(i):selected.add(i);
+        r.draft=[...selected]; paint();update();changed(r);
+      },'',group);
+      function paint(){press(b,selected.has(i));b.textContent=selected.has(i)?'✓':String(i)}
+      paint();b.setAttribute('aria-label','Part '+i);b.disabled=locked;
+    }
+    update();
+  }
+  if (type==='order') {
+    const draft=r.draft||[];
+    const list=el('div','','orderList',box);
+    list.setAttribute('aria-live','polite');
+    const bank=el('div','','row',box);
+    function paint() {
+      list.replaceChildren();bank.replaceChildren();
+      if (!draft.length) el('p','Tap the steps in order. Tap a placed step to remove it.','small',list);
+      draft.forEach((item,i)=>{
+        const b=btn((i+1)+'.  '+item,()=>{draft.splice(i,1);r.draft=draft;changed(r);paint();bank.querySelector('button')?.focus()},'',list);
+        b.disabled=locked;b.setAttribute('aria-label','Remove step '+(i+1)+' '+item);
+      });
+      for(const item of q.options) if(!draft.includes(item)) btn(item,()=>{
+        draft.push(item);r.draft=draft;changed(r);paint();(bank.querySelector('button')||$('check'))?.focus();
+      },'',bank).disabled=locked;
+    }
+    paint();
+  }
+}
+
+function note(title,details,css='') {
+  const box=$('notice');
+  box.replaceChildren();
+  const n=el('div','','note '+css,box);
+  el('strong',title,'',n);
+  if (details) el('span',details,'',n);
+  return n;
+}
+function check(q,r) {
+  if (solved(r)) return;
+  if (q.type==='response') {
+    if(!r.oral && !r.draft?.trim()) return note('Try the task first.','Type a response or mark your off-screen attempt. You can also ask for a hint.','retry');
+    r.tries.push(r.draft?.trim()||'Tried off screen');
+    r.comparing=true;r.feedback='';render();
+    $('work').scrollIntoView({block:'start'});return;
+  }
+  const v=value(q,r);
+  if (v===null || (q.type==='number' && (!Number.isFinite(v) || !/^[+−-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(r.draft.trim()))) ||
+      (q.type==='order' && v.length!==q.options.length)) {
+    const msg=q.type==='number'?'Enter a number without a unit.':q.type==='order'?'Place all the steps in order.':'Choose a move first.';
+    return note(msg,'','retry');
+  }
+  if (r.tries.length && equal(r.tries.at(-1),v)) {
+    note('You already tried that.',r.feedback || 'Change your answer or choose a hint for another way in.','retry');
+    return;
+  }
+  r.tries.push(Array.isArray(v)?[...v]:v);
+  if (equal(q.answer,v)) {
+    r.status='correct';r.next=q.next;r.feedback='';
+  } else {
+    const miss=q.misses?.find(m=>m.answer===undefined || equal(m.answer,v));
+    const sameSize=q.type==='number' && v!==0 && v===-q.answer;
+    const specific=miss?.feedback || course.diagnose?.(q,v) || (sameSize?'Your size is right. Check the sign and the direction of the change.':'');
+    r.focus=specific || q.review || 'Review '+q.label.toLowerCase()+'.';
+    if (miss?.next) {
+      r.status='moved';r.next=miss.next;
+    }
+    if (!specific && q.type==='order') {
+      const wrong=v.findIndex((opt,i)=>opt!==q.answer[i]);
+      r.feedback='Look again at position '+(wrong+1)+'. What has to happen before that step?';
+    } else r.feedback=specific || 'Try another approach. You can ask for a hint or a worked solution.';
+    if (r.coachPick===null) {
+      r.probe=miss?.coach || course.probe?.(q,v);
+      if (r.probe) r.coachDone=false;
+    }
+    if (mode==='mixed' && !r.status && (r.probe || q.coach) && !r.coachDone) r.coaching=true;
+    if (!r.status && r.tries.length>=2 && mode!=='hands') {
+      if(r.hint && q.example) r.sawExample=true;
+      r.hint=true;
+    }
+  }
+  render(true);
+}
+function coach(q,r) {
+  const area=el('div','','tip',$('extra'));
+  const guide=r.probe||q.coach;
+  const [ask,,,why]=guide;
+  if (r.feedback && r.coachPick===null) el('p',r.probe?'You tried “'+showValue(q,r.tries.at(-1))+'”. Let’s check that step.':r.feedback,'coachLead',area);
+  el('strong',ask,'',area);
+  const row=el('div','','row',area);
+  if (r.reverse===undefined) r.reverse=Math.random()>.5;
+  for (const n of r.reverse?[2,1]:[1,2]) {
+    const b=btn(guide[n],()=>{r.coachPick=n;r.guided=true;render(true)},'',row);
+    b.disabled=r.coachPick!==null;
+    press(b,r.coachPick===n);
+  }
+  if (r.coachPick!==null) {
+    const contrast=course.contrast?.(q,r);
+    el('p',contrast || (r.coachPick===1?'Yes. ':'Look at this part. ')+why,'',area);
+    if(contrast)r.focus=contrast;
+  }
+  btn(r.coachPick===null?'Try the main task':'Back to the task',()=>{
+    r.coachDone=true;r.coaching=false;r.manual=false;r.feedback='';render(true);
+  },r.coachPick===null?'quiet':'primary',area);
+}
+function help(q,r) {
+  if (r.comparing) {
+    btn('Check my work in chat',()=>historyDialog(true),'quiet',$('actions'));
+    btn('Finish self-check',()=>finishResponse(q,r),'primary',$('actions'));return;
+  }
+  if ((q.coach || r.probe) && !r.manual)
+    btn('Smaller step',()=>{r.coachDone=false;r.coaching=true;r.manual=true;render(true)},'quiet',$('actions'));
+  if (!r.hint) btn('Hint',()=>{r.hint=true;render(true)},'quiet',$('actions'));
+  else if(q.example && !r.sawExample) btn('Worked example',()=>{r.sawExample=true;render(true)},'quiet',$('actions'));
+  btn('Show solution',()=>{
+    if(q.type==='response') { r.comparing=true; if(r.draft?.trim()||r.oral) r.tries.push(r.draft?.trim()||'Tried off screen') }
+    r.status='shown';r.next=q.next;r.feedback='';r.focus=r.focus || q.review || 'Try '+q.label.toLowerCase()+' without the worked answer.';
+    render(true);
+  },'quiet',$('actions'));
+  btn(q.type==='response'?'Compare my response':'Check answer',()=>check(q,r),'primary',$('actions')).id='check';
+}
+function render(follow=false) {
+  for (const id of ['settings','subhead','modeNote','problem','diagram','extra','work','tools','notice','actions']) $(id).replaceChildren();
+  $('tools').hidden=true;
+  for (const b of document.querySelectorAll('[data-mode]')) press(b,b.dataset.mode===mode);
+  updateMap();
+  if (view==='summary') return finish();
+  if (view==='frq') return course.frq();
+  const q=steps[current],r=record(current),t=group(current);
+  const locked=solved(r);
+  const position=scanning?'Unit check '+(course.scan.indexOf(current)+1)+' of '+course.scan.length:
+    reviewFor.has(current)?'Fresh case':t?(t.ids.indexOf(current)+1)+' of '+t.ids.length:'Step '+records.size;
+  $('subhead').textContent=(t?t.num+'  /  '+t.name+'    ·    ':'')+position;
+  if (course.themes && Array.isArray(q.scene)) {
+    const select=el('select','','',$('settings'));
+    select.id='examples';select.setAttribute('aria-label','Example setting');
+    course.themes.forEach((label,i)=>{const item=el('option',label,'',select);item.value=i});
+    select.value=example;select.onchange=()=>{example=Number(select.value);render();$('examples')?.focus()};
+  }
+  if (mode==='talk') {
+    el('span','Guided questions here. For live replies, paste your note in chat.','small',$('modeNote'));
+    btn('Get chat note',()=>historyDialog(true),'quiet',$('modeNote'));
+  } else if (mode==='hands') el('span','Try a move. Use a hint or open the solution whenever you want.','small',$('modeNote'));
+  const block=$('problem');
+  el('h2',q.label,'',block);
+  if (q.scene) el('p',wording(q.scene),'',block).id='scene';
+  el('p',q.prompt,'prompt',block);
+  if (q.graph && q.type!=='shift') course.draw($('diagram'),q.graph);
+  const pause=!locked && !r.comparing && (q.coach||r.probe) && !r.coachDone && (mode==='talk'|| r.coaching && (mode!=='hands' || r.manual));
+  if (pause) {
+    coach(q,r);
+  } else {
+    if (r.hint && !locked) el('div',q.hint,'tip',$('extra'));
+    if (r.sawExample && !locked) el('div',q.example,'tip textBlock',$('extra'));
+    activity(q,r,$('work'),locked);
+    if (!locked) {
+      if(!r.comparing) optionalTools(q,r);
+      if (r.feedback) note('Give it another try.',r.feedback,'retry');
+      help(q,r);
+    } else {
+      if (r.status==='moved') note('Let’s check one piece.',r.feedback,'retry');
+      else if(q.type==='response') {
+        const summary = r.status==='shown'?'Example viewed':r.complete?'Self-checked · all points marked':'Self-checked · still practicing';
+        note(summary,r.focus || 'Try it in a new situation without seeing the example first.',r.complete?'good':'');
+        btn('Revise my response',()=>repeat(current),'quiet',$('actions'));
+      } else {
+        const message=r.status==='shown'?'Worked answer · '+showValue(q,q.answer):r.unsure?'Correct · flagged for review':'Correct · '+result(r);
+        const n=note(message,mode==='hands' && r.status==='correct'?'':q.why,r.status==='shown'?'':'good');
+        if (mode==='hands' && r.status==='correct') {
+          const why=el('details','','',n);el('summary','Why this works','',why);el('p',q.why,'',why);
+        }
+        if (r.status==='shown' && q.type==='shift') course.solution(n,q);
+      }
+      const to=nextQuestion(r),next=group(to);
+      const name=r.status==='moved'?'Try a smaller step':!to?'See recap':next && next!==t?'Next · '+next.name:'Continue →';
+      const offer=!scanning && q.retest && needsReview(current) && r.status!=='moved' && !solved(records.get(q.retest));
+      if (offer) reviewButton(current,$('actions'),'primary');
+      if (!offer && q.type!=='response' && !scanning && r.status!=='moved')
+        btn('Practice again',()=>repeat(current),'quiet',$('actions'));
+      btn(name,()=>jumpNext(r),offer?'quiet':'primary',$('actions'));
+    }
+  }
+  if (follow) {
+    const target=pause?$('extra'):$('notice').children.length?$('notice'):$('extra');
+    if (target.children.length) {
+      target.firstElementChild.tabIndex=-1;
+      target.firstElementChild.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest'});
+    }
+    if ($('actions').getBoundingClientRect().bottom>window.innerHeight && !pause) $('actions').scrollIntoView({block:'nearest'});
+  }
+}
+$('courseName').textContent=course.eyebrow||'Guided practice';
+$('title').textContent=course.title;
+document.title=course.title+' · Interactive Study';
+$('sidebar').hidden=!topics;
+document.body.classList.toggle('single',!topics);
+$('foot').textContent='Use My attempts to save your work before closing or reloading.';
+course.credit?.($('foot'));
+go(course.start,false);
+</script>
+</body>
+</html>
