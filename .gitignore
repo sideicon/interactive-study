@@ -6,6 +6,7 @@
 /*.html
 *.zip
 !/downloads/interactive-study.zip
+!/downloads/Start-Here.zip
 .env
 .env.*
 *.log

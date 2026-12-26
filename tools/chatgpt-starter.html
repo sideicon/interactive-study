@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Interactive Study · Start in ChatGPT</title>
+<style>
+:root{color-scheme:light;--ink:#162f3b;--teal:#086456;--dark:#064a41;--muted:#475f67;--soft:#e4f4eb;--line:#ccdad4;--paper:#f7f7f1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid #1961be;outline-offset:3px}
+button,summary,select{cursor:pointer}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input,textarea{border:1px solid var(--line);background:white;border-radius:12px}
+button{min-height:44px;padding:9px 16px;font-weight:650}
+button:hover,select:hover{border-color:var(--teal);background:var(--soft)}
+button:active{box-shadow:inset 0 0 0 1px var(--teal)}
+input,textarea,select{width:100%;min-width:0;padding:12px;line-height:1.5}
+input::placeholder,textarea::placeholder{color:#62767c;opacity:1}
+textarea{resize:vertical;display:block}
+h1,h2,p{margin:0}
+header{border-bottom:1px solid var(--line);background:white}
+.wrap{width:min(1090px,92%);margin-inline:auto}
+.bar,.brand,.row{display:flex;align-items:center;gap:10px}
+.bar{justify-content:space-between}
+.bar{padding:16px 0}
+.brand{font-size:19px;font-weight:760;letter-spacing:-.55px}
+.brand svg{width:35px}
+.bar a{font-weight:600;font-size:14px}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,64px);align-items:start;padding:clamp(24px,4vw,52px) 0 30px}
+main>*{min-width:0}
+.kicker{font-weight:750;letter-spacing:1.9px;font-size:12px;color:var(--teal);text-transform:uppercase}
+h1{margin:8px 0 13px;font-size:clamp(35px,4.5vw,55px);line-height:1.07;letter-spacing:-.047em;max-width:18ch;text-wrap:balance}
+h1 span{color:var(--teal)}
+.intro{color:var(--muted);margin-bottom:18px}
+#topic{font-size:17px;min-height:95px;padding:15px 17px;box-shadow:0 3px 8px #283b2810;border-color:#9fbab0}
+.examples{margin:10px 0 24px;display:flex;flex-wrap:wrap;gap:7px}
+.examples button{min-height:36px;border-radius:50px;padding:7px 13px;background:transparent;font-size:14px;font-weight:560}
+.examples button:hover{background:var(--soft)}
+fieldset,legend{border:0;padding:0;margin:0;min-width:0}
+legend,.field{font-size:15px;font-weight:700}
+.modes{background:#e5eae5;padding:4px;border-radius:12px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:2px;margin:8px 0}
+.mode{position:relative;display:grid;min-width:0}
+.mode input{position:absolute;opacity:0;inset:0;margin:0;height:100%;cursor:pointer}
+.mode span{border:1px solid transparent;display:grid;place-items:center;padding:9px 1px;border-radius:9px;font-size:15px;min-height:44px;font-weight:590;text-align:center}
+.mode input:checked+span{background:white;border-color:#adc9bd;color:var(--dark);font-weight:750;box-shadow:0 1px 3px #1232}
+.mode input:focus-visible+span{outline:3px solid #1961be}
+.helper{font-size:14px;color:var(--muted)}
+.options{display:grid;grid-template-columns:minmax(130px,0.52fr) 1fr;gap:16px;margin-top:22px}
+.options label{min-width:0}
+.options input,.options select{margin-top:6px;display:block;font-weight:400;font-size:16px;min-height:50px}
+.field small{font-weight:400;font-size:13px;color:var(--muted)}
+.card{background:white;box-shadow:0 7px 30px #21413a0c;border:1px solid #d4e0da;border-radius:22px;padding:clamp(20px,2.6vw,30px)}
+h2{font-size:24px;font-weight:730;line-height:1.25;letter-spacing:-.7px}
+.card .row{gap:8px;flex-wrap:wrap}
+.card p{margin:10px 0 14px}
+.card details{margin-bottom:16px}
+summary{color:var(--teal);font-size:15px;font-weight:650;padding:5px 0}
+summary:hover{text-decoration:underline}
+details[open]>summary{margin-bottom:8px}
+.preview{padding:15px 16px;font-size:15px;color:#294244;background:#f5f8f6;line-height:1.55;scrollbar-color:#a2beb2 transparent}
+#message{height:clamp(200px,34vh,316px)}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;background:var(--teal);border-color:var(--teal);color:white;padding:12px 14px}
+.primary:hover{background:var(--dark)}
+#copy{min-height:51px}
+.status{font-size:14px;font-weight:600;color:var(--teal);margin:10px 0;overflow-wrap:anywhere}
+.card .helper{margin:12px 0 0}
+.privacy{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.privacy svg{flex:none;margin-top:3px}
+.more{border-bottom:1px solid var(--line);padding:15px 0}
+#lab{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:17px 20px;background:var(--soft);border:1px solid #c4dfd3;border-radius:14px}
+#lab a{font-weight:700}
+.more summary{font-size:17px}
+.more ol{padding-left:22px;max-width:73ch}
+.more li{margin-bottom:8px}
+.more .preview{background:white;margin:12px 0}
+footer{padding:22px 0 30px;color:var(--muted);font-size:14px}
+footer .row{flex-wrap:wrap;justify-content:space-between;gap:14px}
+footer summary{font-size:14px;font-weight:500}
+footer pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+@media(max-width:850px){
+ .wrap{width:min(600px,92%)}main{grid-template-columns:1fr;gap:22px}
+ .bar{padding:12px 0}h1{font-size:clamp(34px,7vw,43px);max-width:100%}
+ .card h2{font-size:22px}.intro{font-size:15px;margin-bottom:12px}
+ .examples{margin-bottom:16px}.options{margin-top:15px}#message{height:290px}
+}
+@media(max-width:520px){
+ .bar a{font-size:13px}.brand{font-size:17px;gap:7px}.brand svg{width:30px}
+ .wrap{width:calc(100% - 32px)}main{padding-top:17px;gap:15px}
+ .examples{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0 12px}
+ .mode span{font-size:13px}.card{padding:16px}.examples button{font-size:13px;padding:6px 10px}
+ .card p{margin:6px 0 8px}.card details{margin-bottom:9px}
+ .options{grid-template-columns:117px minmax(0,1fr);gap:10px}
+ .options input,.options select{padding:9px 7px}
+ .card .row{flex-direction:column}.card .row button{width:100%;min-height:46px}
+ h1{font-size:34px}#topic{min-height:82px;padding:10px 12px;font-size:16px}
+ .preview{font-size:16px}
+}
+@media(max-width:374px){
+ .bar a{font-size:12px}.brand{font-size:16px}.field small{display:none}
+ .mode span{font-size:12px}.mode input{padding:0}.options{grid-template-columns:1fr}
+}
+@media(forced-colors:active){.mode input:checked+span{outline:2px solid Highlight}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#086456"/><path d="M6 10q6-1 11 3v15q-5-4-11-3z" fill="#fcffef"/><path d="M30 10q-6-1-11 3v15q5-4 11-3z" fill="#a4e8c1"/><path d="M18 3l1.6 4 3.9 1.2-3.9 1.3L18 13l-1.5-3.5-4-1.3 4-1.2z" fill="#ffcf55"/></svg>Interactive Study</div>
+  <a href="https://chatgpt.com/" rel="noopener noreferrer" id="open" target="_blank">Open ChatGPT ↗</a>
+</div></header>
+<div class="wrap">
+<main>
+  <section id="settings" hidden aria-labelledby="heading">
+    <p class="kicker">Study with ChatGPT</p>
+    <h1 id="heading"><label for="topic">What do you want to <span>practice?</span></label></h1>
+    <p class="intro" id="tip">Enter a topic, paste a tricky step, or try an example.</p>
+    <textarea id="topic" rows="2" maxlength="2000" autocomplete="off" aria-describedby="tip" placeholder="I get stuck when…"></textarea>
+    <div class="examples" aria-label="Example topics">
+      <button data-example="AP Macroeconomics Unit 3. Sample the nine topics one at a time, starting with a graph shift. Focus on what my attempts reveal.">AP Macro Unit 3</button>
+      <button data-example="I lose track of the starting value in Python loops. Let me trace a score through a few turns.">Python loops</button>
+      <button data-example="I want to practice taking a café order in Spanish. Play a customer and let me ask about a detail I missed.">Spanish</button>
+      <button data-example="I thought 20% off and another 30% off meant half price. Where did I go wrong?">Discounts</button>
+    </div>
+    <fieldset aria-describedby="how">
+      <legend>How do you want to study?</legend>
+      <div class="modes">
+        <label class="mode"><input type="radio" name="mode" value="mixed" checked><span>Mixed</span></label>
+        <label class="mode"><input type="radio" name="mode" value="hands"><span>Hands-on</span></label>
+        <label class="mode"><input type="radio" name="mode" value="talk"><span>Talk it through</span></label>
+      </div>
+      <p class="helper" id="how" aria-live="polite"></p>
+    </fieldset>
+    <div class="options">
+      <label class="field">Study time
+        <select id="time"><option value="">Flexible</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select>
+      </label>
+      <label class="field">Examples from <small>(optional)</small>
+        <input id="interest" autocomplete="off" maxlength="120" placeholder="Sports, cooking…">
+      </label>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="next">
+    <h2 id="next">Start a new chat</h2>
+    <p>Copy your message, then <strong>paste it into ChatGPT and send</strong>.</p>
+    <noscript>JavaScript is off. Select and copy the message below, then choose Open ChatGPT.</noscript>
+    <details id="review" open>
+      <summary>Preview your message</summary>
+      <textarea class="preview" id="message" aria-label="Message to paste in ChatGPT" rows="10" readonly><!--QUICK_START--></textarea>
+    </details>
+    <div class="row" id="controls" hidden>
+      <button class="primary" id="both">Copy &amp; open ChatGPT <span aria-hidden="true">↗</span></button>
+      <button id="copy">Copy only</button>
+    </div>
+    <div id="status" class="status" role="status"></div>
+    <p class="helper" id="appTip" hidden>Using the app? Choose <strong>Copy only</strong>, then paste in a new chat on your phone.</p>
+    <p class="helper privacy"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="8" width="14" height="10" rx="2"/><path d="M6 8V6a4 4 0 1 1 8 0v2M10 12v2"/></svg>Nothing is sent automatically. Review your message before sharing it.</p>
+  </section>
+</main>
+<div id="lab" hidden>
+  <span><strong>AP Macro Unit 3</strong> · Practice with graphs and numbers offline.</span>
+  <a id="launch" target="_blank" rel="noopener noreferrer">Open the activity ↗</a>
+</div>
+<details class="more" id="repeat">
+  <summary>Use this tutor again in a ChatGPT Project</summary>
+  <p>Save the teaching instructions once. Your topic and examples stay out of the reusable instructions.</p>
+  <ol>
+    <li>In <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>, choose <strong>New project</strong> and name it Interactive Study.</li>
+    <li>Copy the instructions below. Open <strong>••• → Project settings → Instructions</strong>, paste and save.</li>
+    <li>Start a chat in that project. Give it a topic or an attempt that confused you.</li>
+  </ol>
+  <textarea class="preview" id="project" rows="8" readonly aria-label="Reusable project instructions"><!--PROJECT_START--></textarea>
+  <button id="projectCopy" hidden>Copy project instructions</button>
+  <div id="projectStatus" role="status" class="status"></div>
+</details>
+<footer>
+  <div class="row">
+    <a href="https://github.com/sideicon/interactive-study" target="_blank" rel="noopener noreferrer">Interactive Study on GitHub ↗</a>
+    <a href="https://github.com/sideicon/interactive-study/blob/main/docs/ChatGPT.md" target="_blank" rel="noopener noreferrer">ChatGPT guide ↗</a>
+  </div>
+  <details><summary>Credits and license</summary><pre><!--PROJECT_CREDIT--></pre></details>
+</footer>
+</div>
+<textarea id="offline-demo" aria-hidden="true" hidden readonly><!--OFFLINE_DEMO--></textarea>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const modes={
+  mixed:['Try a task, get short feedback, then try again.',
+         'Use Mixed mode. Alternate real tasks with brief coaching.'],
+  hands:['Predict, change something, and see the result.',
+         'Use Hands-on mode. Have me predict, edit, sort or build. Show the result after each move. Use a text simulation if needed.'],
+  talk:['Answer one question at a time in your own words.',
+        'Use Talk it through mode. Respond to my own words. Let me explain or role-play before offering choices.']
+};
+const defaultPrompt=byId('message').value.replace(/([^\n])\n(?!\n)/g,'$1 ');
+function update(){
+  const topic=byId('topic').value.trim();
+  const mode=document.querySelector('[name=mode]:checked').value;
+  const interest=byId('interest').value.trim();
+  const time=byId('time').value;
+  byId('how').textContent=modes[mode][0];
+  const parts=[
+    'Be my interactive tutor in this chat. '+modes[mode][1]+' Let me change modes at any time.',
+    topic?'My topic or attempt\n'+topic:'',
+    time?'I have about '+time+' minutes. Pick a realistic goal and leave time for a fresh check.':'',
+    interest?'Use examples from '+interest+' when they fit. Then try a new setting.':'Use an everyday example or something I mention.',
+    topic?'Start with one small task. If I shared an attempt, start at the first uncertain step. Wait for my answer.':'First ask what I want to practice and wait. Then give me one small task at a time.',
+    'If I miss, ask a smaller question that separates two likely causes. Give one hint at a time. Let me retry. If I guess correctly, check my reasoning on a different case.',
+    'After helping, test the same decision on a new task without hints. When I pause, recap what I did alone, what needed help and one useful next step.'
+  ];
+  byId('message').value=(!topic && !interest && !time && mode==='mixed')
+    ? defaultPrompt : parts.filter(Boolean).join('\n\n');
+  byId('message').scrollTop=0;
+  byId('status').replaceChildren();
+}
+async function copy(field,status,openChat){
+  const text=field.value, project=field.id==='project';
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch{
+    if(!project) byId('review').open=true;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0,field.value.length);
+    status.textContent='Select the text and use Copy on your device. Then paste it into '+(project?'Project settings.':'a new ChatGPT chat.');
+    return;
+  }
+  if(text!==field.value){
+    status.textContent='Your message changed. Copy the updated version before sending.';
+    return;
+  }
+  if(project){
+    status.textContent='Copied. Paste into the Instructions field in Project settings.';
+    return;
+  }
+  status.textContent='Copied. Paste into a new chat and send. ';
+  const link=byId('open').cloneNode(true);
+  link.removeAttribute('id');
+  status.append(link);
+  if(openChat) link.click();
+}
+byId('settings').addEventListener('input',update);
+byId('settings').addEventListener('change',update);
+for(const example of document.querySelectorAll('[data-example]')){
+  example.onclick=()=>{
+    byId('topic').value=example.dataset.example;
+    update();
+  };
+}
+byId('both').onclick=()=>copy(byId('message'),byId('status'),true);
+byId('copy').onclick=()=>copy(byId('message'),byId('status'),false);
+byId('projectCopy').onclick=()=>copy(byId('project'),byId('projectStatus'),false);
+byId('review').open=window.matchMedia('(min-width:851px)').matches;
+update();
+for(const id of ['settings','controls','appTip','projectCopy']) byId(id).hidden=false;
+if(typeof URL.createObjectURL==='function'){
+  const demo=new Blob([byId('offline-demo').value],{type:'text/html;charset=utf-8'});
+  byId('launch').href=URL.createObjectURL(demo);
+  byId('lab').hidden=false;
+}
+</script>
+</body>
+</html>
